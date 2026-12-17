@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lyra 단어장</title>
+<meta name="theme-color" content="#0B2A5B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lyra 단어장">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="icon" href="icons/icon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/toss/tossface/dist/tossface.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<section id="viewSignup" hidden>
+  <div class="signup-hero">
+    <img src="icons/icon.svg" alt="">
+    <h1>Lyra 단어장</h1>
+    <p>매일 새 단어, 학원과 함께 외웁니다</p>
+  </div>
+  <div class="panel signup-panel">
+    <h3>회원가입</h3>
+    <div class="role-row" role="tablist">
+      <button id="roleTeacher" class="role-btn" type="button"><span class="tossface">👩‍🏫</span>선생님</button>
+      <button id="roleStudent" class="role-btn" type="button"><span class="tossface">🎒</span>학생</button>
+    </div>
+    <input id="signupName" class="field" placeholder="이름">
+    <div id="teacherFields" hidden>
+      <input id="signupAcademy" class="field" placeholder="학원 이름">
+      <label class="logo-pick">
+        <img id="signupLogoPreview" alt="" hidden>
+        <span id="signupLogoLabel"><span class="tossface">🏫</span> 학원 로고 등록 (선택)</span>
+        <input id="signupLogo" type="file" accept="image/*" hidden>
+      </label>
+    </div>
+    <div id="studentFields" hidden>
+      <label class="field-label">학년
+        <select id="signupGrade" class="field">
+          <option>중1</option><option>중2</option><option>중3</option>
+          <option>예비 고1</option><option selected>고등</option>
+        </select>
+      </label>
+      <textarea id="signupCode" class="field" rows="3" placeholder="학원 코드나 단어장 코드가 있으면 붙여 넣으십시오 (선택)"></textarea>
+    </div>
+    <button id="signupBtn" class="primary" type="button">회원가입하고 시작하기</button>
+    <p id="signupMsg" class="muted small" aria-live="polite"></p>
+  </div>
+</section>
+
+<header>
+  <div class="brand"><img id="brandImg" src="icons/icon.svg" alt=""><div><h1>Lyra 단어장</h1><p id="dateLine"></p></div></div>
+  <div class="stats">
+    <span class="stat"><span class="tossface">🔥</span> <b id="streakNum">0</b></span>
+    <span class="stat"><span class="tossface">⭐</span> <b id="xpNum">0</b></span>
+    <button id="themeBtn" class="icon-btn tossface" aria-label="다크 모드">🌙</button>
+  </div>
+</header>
+
+<section class="controls">
+  <div id="levelTabs" class="chips" role="tablist"></div>
+  <div class="row">
+    <label>하루 <select id="countSel"><option>20</option><option selected>30</option><option>50</option></select>개</label>
+    <label class="switch"><input type="checkbox" id="hideToggle"> 뜻 가리기</label>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p id="progressText" class="muted"></p>
+</section>
+
+<main>
+  <section id="viewCard" class="view">
+    <div id="card" class="card" tabindex="0" aria-label="단어 카드. 누르면 뜻이 보입니다">
+      <p id="cardNo" class="muted"></p>
+      <div class="word-line"><h2 id="cardWord"></h2><span id="cardPos" class="pos"></span><span id="cardDone" class="done-badge" hidden>✓ 외움</span></div>
+      <p id="cardMeaning" class="meaning"></p>
+      <p id="cardExample" class="muted small" hidden></p>
+      <p id="cardHint" class="muted hint"><span class="tossface">👆</span> 카드를 누르면 뜻이 보입니다</p>
+    </div>
+    <div class="nav-row">
+      <button id="prevBtn" class="ghost">← 이전</button>
+      <button id="shuffleBtn" class="ghost"><span class="tossface">🔀</span> 섞기</button>
+      <button id="nextBtn" class="ghost">다음 →</button>
+    </div>
+    <div class="judge-row">
+      <button id="wrongBtn" class="judge wrong">몰라요</button>
+      <button id="knowBtn" class="judge know">알아요 ✓</button>
+    </div>
+    <p id="cheer" class="cheer" aria-live="polite"></p>
+  </section>
+
+  <section id="viewList" class="view" hidden>
+    <ul id="wordList" class="word-list"></ul>
+  </section>
+
+  <section id="viewWrong" class="view" hidden>
+    <p id="wrongEmpty" class="muted empty"><span class="tossface">🎉</span> 틀린 단어가 없습니다. 카드에서 "몰라요"를 누르면 여기에 모입니다.</p>
+    <button id="reviewBtn" class="primary" hidden><span class="tossface">🔁</span> 틀린 단어 다시 보기</button>
+    <ul id="wrongList" class="word-list"></ul>
+  </section>
+
+  <section id="viewLink" class="view" hidden>
+    <div class="panel">
+      <div class="academy-head">
+        <img id="academyLogo" src="icons/icon.svg" alt="">
+        <div><h3 id="academyTitle">내 학원</h3><p id="profileLine" class="muted small"></p></div>
+      </div>
+      <div id="teacherAcademy" hidden>
+        <input id="academyName" class="field" placeholder="학원 이름">
+        <label class="logo-pick">
+          <img id="academyLogoPreview" alt="" hidden>
+          <span><span class="tossface">🏫</span> 학원 로고 등록·바꾸기</span>
+          <input id="academyLogoFile" type="file" accept="image/*" hidden>
+        </label>
+        <button id="saveAcademyBtn" class="primary">학원 등록 저장</button>
+        <p class="muted small">아래 학원 코드를 학생에게 보내면 학생이 학원에 등록됩니다. 단어장 코드에도 학원 이름과 로고가 함께 갑니다.</p>
+        <textarea id="academyCode" class="field" rows="3" readonly placeholder="학원을 저장하면 코드가 나옵니다"></textarea>
+        <div class="nav-row">
+          <button id="copyAcademyBtn" class="ghost">학원 코드 복사</button>
+          <button id="copyAcademyLinkBtn" class="ghost">학원 링크 복사</button>
+        </div>
+      </div>
+      <div id="studentAcademy" hidden>
+        <p id="joinedLine" class="muted small"></p>
+        <textarea id="joinCode" class="field" rows="3" placeholder="선생님께 받은 학원 코드나 단어장 코드를 붙여 넣으십시오"></textarea>
+        <button id="joinBtn" class="primary">학원에 등록하기</button>
+        <p id="joinMsg" class="muted small" aria-live="polite"></p>
+      </div>
+      <button id="logoutBtn" class="ghost wide">다른 사람으로 시작하기</button>
+    </div>
+    <div class="panel">
+      <h3><span class="tossface">🎒</span> 학생: 코드 넣으면 바로 시작</h3>
+      <textarea id="importCode" class="field" rows="3" placeholder="선생님께 받은 코드를 붙여 넣으십시오. 넣는 순간 바로 시작됩니다"></textarea>
+      <button id="importBtn" class="primary">단어 가져오기</button>
+      <p id="importMsg" class="muted small" aria-live="polite"></p>
+      <ul id="customList" class="word-list"></ul>
+    </div>
+    <div class="panel">
+      <h3><span class="tossface">👩‍🏫</span> 원장·선생님: 단어 보내기</h3>
+      <p class="muted small">단어를 한 줄에 하나씩 적으십시오. 예: <code>achieve 달성하다</code> 또는 <code>achieve, 동사, 달성하다</code></p>
+      <input id="setName" class="field" placeholder="세트 이름 (예: 12월 셋째 주 고2)">
+      <textarea id="setWords" class="field" rows="7" placeholder="achieve 달성하다&#10;benefit 이익&#10;challenge 도전"></textarea>
+      <button id="makeCodeBtn" class="primary">학생에게 보낼 코드 만들기</button>
+      <textarea id="shareCode" class="field" rows="3" readonly placeholder="여기에 코드가 나옵니다"></textarea>
+      <div class="nav-row">
+        <button id="copyCodeBtn" class="ghost">코드 복사</button>
+        <button id="copyLinkBtn" class="ghost">링크 복사</button>
+      </div>
+      <p class="muted small">코드를 문자·카카오톡으로 보내면 학생이 아래에 넣어 바로 외웁니다. 단어를 바꾸면 새 코드를 다시 보내십시오. 같은 이름이면 학생 쪽에서 자동으로 바뀝니다.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-view="viewCard" class="tab active"><span class="tossface tab-icon">🃏</span>카드</button>
+  <button data-view="viewList" class="tab"><span class="tossface tab-icon">📋</span>목록</button>
+  <button data-view="viewWrong" class="tab"><span class="tossface tab-icon">❌</span>틀린 단어 <span id="wrongCount" class="count"></span></button>
+  <button data-view="viewLink" class="tab"><span class="tossface tab-icon">🔗</span>연결</button>
+</nav>
+
+<script src="js/words.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
